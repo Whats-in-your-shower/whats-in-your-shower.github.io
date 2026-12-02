@@ -1,4 +1,4 @@
-[Resource from github at repo://bodycareind23-hash/bodycareind23-hash.github.io/sha/842ebec0c01119abc71750a1b24373553314597b/contents/index.html] <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -590,13 +590,11 @@ window.SKIN={
 <script>
 {
 /* ================= FOUNDERS: SETTINGS =================
-EMAIL: every finished survey is emailed here through FormSubmit (formsubmit.co, free, no account).
-  The very first submission sends an "Activate form" email to this address. Click it once.
-  After activating, FormSubmit gives you a random code; you can paste that code here instead of the
-  address to hide your email from the public page source.
+SHEET_URL: the Google Apps Script web app (ends in /exec). Every response becomes one row in the
+  Google Sheet "Body wash survey responses" (bodycareind23@gmail.com). A deep-dive finish updates that row.
 WHATSAPP: your number with country code and no +, e.g. "919800000000". Blank hides the "send answers" button.
 SHARE_URL: the public link people pass on. */
-const EMAIL = "bodycareind23@gmail.com";
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbzQKZQwufrXY_4Yln3U1B_QVO8gBUIq2-Ct_vzPhAhIs3V1ZmQZA4f4eClh6XTdK018/exec";
 const WHATSAPP = "";
 const SHARE_URL = "https://bodycareind23-hash.github.io/";
 
@@ -1332,18 +1330,18 @@ function summary(){
   return lines.join('\n');
 }
 async function send(stage){
-  if (!EMAIL) return false;
+  if (!SHEET_URL) return false;
+  if (!st.rid){ st.rid=Date.now().toString(36)+Math.random().toString(36).slice(2,7); persist(); }
   const c=st.ans.contact||{}, per=persona();
-  const body={_subject:`Body wash survey: ${stage==='deep'?'FULL (deep dive)':'quick'} response${c.name?' from '+c.name:''}`,
-    _template:'table', _captcha:'false',
-    'Stage':stage==='deep'?'Quick + deep dive':'Quick part only', 'Submitted':new Date().toLocaleString('en-IN'),
+  const row={'Response ID':st.rid, 'Submitted':new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}),
+    'Stage':stage==='deep'?'Quick + deep dive':'Quick only',
     'Name':c.name||'', 'Email':c.email||'', 'Instagram':c.insta||'', 'Brand name idea':c.brand||'',
     'Persona':per[0], 'Bubbles':st.pts};
-  if (okEmail(c.email)) body._replyto=c.email;
-  Q.forEach(q=>{ if (q.id==='contact') return; const t=fmt(st.ans[q.id]); if (t) body[q.t]=t; const o=st.ans[q.id+'_other']; if (o) body[q.t+' (other)']=o; });
-  body['Raw data (JSON)']=JSON.stringify(st.ans);
-  try { const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(EMAIL),{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)}); return r.ok; } catch (e) { return false; }
+  Q.forEach(q=>{ if (q.id==='contact') return; row[q.t]=fmt(st.ans[q.id]); if (q.other) row[q.t+' (other)']=st.ans[q.id+'_other']||''; });
+  row['Raw data (JSON)']=JSON.stringify(st.ans);
+  try { await fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(row)}); return true; } catch (e) { return false; }
 }
+
 async function finish(silent){
   const deep=mode==='deep'; if (deep) st.deepDone=1; else st.coreDone=1; persist();
   const per=persona();
@@ -1373,7 +1371,7 @@ document.addEventListener('click',async e=>{
     if (navigator.share){ try { await navigator.share({title:document.title,text:'Help shape a brand-new body wash. It takes 3 minutes.',url:u}); return; } catch (err) { if (err && err.name==='AbortError') return; } }
     try { await navigator.clipboard.writeText(u); toast('Link copied. Go spread the suds.'); } catch (err) { const i=stage.querySelector('#shareurl'); if (i){ i.focus(); i.select(); } toast('Copy is blocked here. The link is selected, so copy it by hand.'); } }
   else if (a==='copy'){ const ok=stage.querySelector('#copied'); try { await navigator.clipboard.writeText(summary()); ok.textContent='Copied! Paste it in a DM or email to us.'; } catch (err) { ok.textContent='Copy is blocked here. A screenshot works too!'; } }
-  else if (a==='restart'){ if (b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='Tap again to wipe your answers'; return; } Object.assign(st,{ans:{},pts:0,awarded:{},done:{},popped:[],coreDone:0,deepDone:0,invited:0}); delete st.order; persist(); mode='core'; hist=[]; intro(); }
+  else if (a==='restart'){ if (b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='Tap again to wipe your answers'; return; } Object.assign(st,{ans:{},pts:0,awarded:{},done:{},popped:[],coreDone:0,deepDone:0,invited:0}); delete st.order; delete st.rid; persist(); mode='core'; hist=[]; intro(); }
 });
 pop.addEventListener('click',e=>{ if (e.target===pop) closePop(); });
 document.addEventListener('keydown',e=>{

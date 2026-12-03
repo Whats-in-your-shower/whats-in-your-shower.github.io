@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#FBBF98">
-<title>No name yet · Body wash survey</title>
+<title>What's in your shower? · Body wash survey</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -66,6 +66,8 @@ body.in-intro #rain{z-index:3}
 .word{display:flex;align-items:center;gap:8px;font-family:var(--fh);font-weight:700;font-size:30px;line-height:1;color:var(--onwall)}
 .word svg{width:40px;height:46px}
 .top small{font-size:15px}
+.word{white-space:nowrap}
+@media(max-width:420px){.word{font-size:24px;gap:4px}.word svg{width:32px;height:38px}}
 .hud{padding:10px 5vw;background:var(--wall);border-bottom:1.5px solid var(--sh)}
 .hud-brand{display:none}.hud-prog{gap:8px}
 .hud-prog i{height:9px;border:1.5px solid var(--sh);background:var(--paper);border-radius:99px}
@@ -317,7 +319,7 @@ footer{position:relative;z-index:2;padding:20px 5vw 120px;font-size:15px;text-al
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="10"/></filter></svg>
 <div class="foam" id="foam" aria-hidden="true"></div>
 <div class="wrap">
-<header class="top"><span class="word" id="word">no name yet</span><small>A body wash, made with you</small></header>
+<header class="top"><span class="word" id="word">What's in your shower?</span><small>A body wash, made with you</small></header>
 <div class="hud" id="hud" hidden></div>
 <main id="stage"></main>
 </div>
@@ -405,7 +407,7 @@ const SHOWER=`<svg viewBox="0 0 260 120" aria-hidden="true" fill="none" stroke="
  <path d="M92 44q10-9 24-11" stroke="${G}" stroke-width="2"/></svg>`;
 const WAVE=`<svg class="crest2" viewBox="0 0 1200 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 Q75 6 150 26 T300 26 T450 26 T600 26 T750 26 T900 26 T1050 26 T1200 26 V46 H0Z"/></svg>`;
 
-document.getElementById('word').innerHTML=MASCOT({seed:2,limbs:LIMBS.cheer})+'no name yet';
+document.getElementById('word').innerHTML=MASCOT({seed:2,limbs:LIMBS.cheer})+"What's in your shower?";
 
 /* foam */
 const foam=document.getElementById('foam'); let fh=6;
@@ -542,7 +544,7 @@ window.SKIN={
    <div class="hero"><div id="sh">${SHOWER}</div>
     <h1 id="heroH1">We're making something for your <span class="u">bathroom shelf.</span></h1>
     <span class="aside">(don't worry, it's not for your face)</span>
-    <p class="lede">A body wash with no name and no formula yet, on purpose. Give us three minutes and tell us what your skin actually wants. It's shorter than your shower. Probably.</p></div>
+    <p class="lede">A body wash with no formula yet, on purpose. Give us three minutes and tell us what your skin actually wants. It's shorter than your shower. Probably.</p></div>
    <div class="door"></div>
    <div class="cue"><span>Scroll to step in</span><svg viewBox="0 0 22 30" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v24M3 18l8 8 8-8"/></svg></div>
    <div class="water" aria-hidden="true">${WAVE}${WAVE.replace('crest2','crest2 b')}
